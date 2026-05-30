@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3 uid="uid://dxdodgexs1aa1"]
+
+[ext_resource type="Script" path="res://scripts/minigames/dodge.gd" id="1_dodge"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dodge_bg"]
+bg_color = Color(0.831373, 0.870588, 0.909804, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_character"]
+bg_color = Color(0.239216, 0.419608, 0.619608, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[node name="Dodge" type="Panel"]
+clip_contents = true
+offset_right = 1080.0
+offset_bottom = 1740.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dodge_bg")
+script = ExtResource("1_dodge")
+
+[node name="CloudContainer" type="Node2D" parent="."]
+
+[node name="LaneIndicators" type="Node2D" parent="."]
+
+[node name="SpikeContainer" type="Node2D" parent="."]
+
+[node name="Character" type="Panel" parent="."]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_character")

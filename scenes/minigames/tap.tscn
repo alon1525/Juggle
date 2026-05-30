@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dxtap1xs2qq"]
+
+[ext_resource type="Script" path="res://scripts/minigames/tap.gd" id="1_tap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tap_bg"]
+bg_color = Color(0.960784, 0.878431, 0.784314, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[node name="Tap" type="Panel"]
+clip_contents = true
+offset_right = 1080.0
+offset_bottom = 1740.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_tap_bg")
+script = ExtResource("1_tap")
+
+[node name="TargetContainer" type="Node2D" parent="."]
+visible = false

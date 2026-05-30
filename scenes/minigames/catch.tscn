@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://dxcatchsxs1pp"]
+
+[ext_resource type="Script" path="res://scripts/minigames/catch.gd" id="1_catch"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_catch_bg"]
+bg_color = Color(0.847059, 0.894118, 0.831373, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_basket"]
+bg_color = Color(0.290196, 0.458824, 0.282353, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Catch" type="Panel"]
+clip_contents = true
+offset_right = 1080.0
+offset_bottom = 1740.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_catch_bg")
+script = ExtResource("1_catch")
+
+[node name="ItemContainer" type="Node2D" parent="."]
+
+[node name="Basket" type="Panel" parent="."]
+offset_left = -90.0
+offset_top = -22.0
+offset_right = 90.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_basket")

@@ -1,0 +1,200 @@
+[gd_scene load_steps=10 format=3 uid="uid://ch1ducfbea5oh"]
+
+[ext_resource type="Script" uid="uid://pnval3jqulj1" path="res://scripts/main.gd" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://hi7gs2h63kfr" path="res://scenes/tutorial_overlay.tscn" id="2_0wfyh"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.08)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar"]
+bg_color = Color(1, 0.3529412, 0.43137255, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_normal"]
+bg_color = Color(0.96, 0.94, 0.91, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.80, 0.76, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_hover"]
+bg_color = Color(0.92, 0.90, 0.86, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.80, 0.76, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_pressed"]
+bg_color = Color(0.86, 0.84, 0.80, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.80, 0.76, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_score_box"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.80, 0.76, 1)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_o5qli")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1080.0
+offset_bottom = 1920.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.9607843, 0.9411765, 0.9098039, 1)
+
+[node name="QuadrantBorders" type="Node2D" parent="."]
+
+[node name="MinigameContainer" type="Node2D" parent="."]
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 13.0
+
+[node name="DifficultyTimer" type="Timer" parent="."]
+wait_time = 8.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HeaderCard" type="Panel" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 1056.0
+offset_bottom = 204.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="PauseButton" type="Button" parent="UI/HeaderCard"]
+focus_mode = 0
+offset_left = 30.0
+offset_top = 40.0
+offset_right = 130.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_pause_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pause_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pause_pressed")
+text = "II"
+
+[node name="Avatar" type="Panel" parent="UI/HeaderCard"]
+offset_left = 150.0
+offset_top = 40.0
+offset_right = 250.0
+offset_bottom = 140.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar")
+
+[node name="Face" type="Label" parent="UI/HeaderCard/Avatar"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 60
+text = "🐵"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LivesContainer" type="HBoxContainer" parent="UI/HeaderCard"]
+offset_left = 388.0
+offset_top = 50.0
+offset_right = 622.0
+offset_bottom = 130.0
+theme_override_constants/separation = 12
+
+[node name="Heart1" type="Label" parent="UI/HeaderCard/LivesContainer"]
+custom_minimum_size = Vector2(70, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3529412, 0.43137255, 1)
+theme_override_font_sizes/font_size = 64
+text = "♥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heart2" type="Label" parent="UI/HeaderCard/LivesContainer"]
+custom_minimum_size = Vector2(70, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3529412, 0.43137255, 1)
+theme_override_font_sizes/font_size = 64
+text = "♥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heart3" type="Label" parent="UI/HeaderCard/LivesContainer"]
+custom_minimum_size = Vector2(70, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3529412, 0.43137255, 1)
+theme_override_font_sizes/font_size = 64
+text = "♥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScoreBox" type="Panel" parent="UI/HeaderCard"]
+offset_left = 760.0
+offset_top = 30.0
+offset_right = 1002.0
+offset_bottom = 150.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_score_box")
+
+[node name="ScoreCaption" type="Label" parent="UI/HeaderCard/ScoreBox"]
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 222.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.54, 0.54, 0.54, 1)
+theme_override_font_sizes/font_size = 24
+text = "SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/HeaderCard/ScoreBox"]
+offset_left = 20.0
+offset_top = 50.0
+offset_right = 222.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_font_sizes/font_size = 52
+text = "0"
+horizontal_alignment = 1
+
+[node name="TutorialOverlay" parent="UI" instance=ExtResource("2_0wfyh")]

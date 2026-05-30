@@ -1,0 +1,84 @@
+[gd_scene load_steps=3 format=3 uid="uid://hi7gs2h63kfr"]
+
+[ext_resource type="Script" uid="uid://g2s6ccpwj4lp" path="res://scripts/tutorial_overlay.gd" id="1_3d8bu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
+[node name="TutorialOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3d8bu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0.95)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9607843, 0.9411765, 0.9098039, 1)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480.0
+offset_top = -360.0
+offset_right = 480.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Content" type="VBoxContainer" parent="Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Card/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_font_sizes/font_size = 110
+horizontal_alignment = 1
+
+[node name="TextLabel" type="Label" parent="Card/Content"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TapPrompt" type="Label" parent="Card/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3529412, 0.43137255, 1)
+theme_override_font_sizes/font_size = 60
+text = "TAP TO START"
+horizontal_alignment = 1
