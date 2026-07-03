@@ -7,7 +7,16 @@ const SPAWN_DELAYS: Array[float] = [13.0, 13.0, 18.0]
 const RESIZE_DURATION := 0.5
 const MAX_SLOTS := 4
 
-const PixelAvatarScene = preload("res://scripts/pixel_avatar.gd")
+# Slot-card layout — margins turn the old edge-to-edge quadrants into floating
+# cards that match the cozy menu language.
+const SLOT_MARGIN := 20.0    # outer margin around the play area
+const SLOT_GAP := 16.0       # gutter between slot cards
+const PLAY_TOP := 220.0      # below the floating header card (header ends at 204)
+
+# Score popups smaller than this are suppressed — Balance ticks +1 every second
+# and would flood the screen with confetti-noise.
+const POPUP_MIN_POINTS := 2
+
 const PLACEHOLDER_SCENE: PackedScene = preload("res://scenes/minigames/Placeholder.tscn")
 const BALANCE_SCENE: PackedScene = preload("res://scenes/minigames/balance.tscn")
 const DODGE_SCENE: PackedScene = preload("res://scenes/minigames/dodge.tscn")
@@ -15,6 +24,9 @@ const CATCH_SCENE: PackedScene = preload("res://scenes/minigames/catch.tscn")
 const TAP_SCENE: PackedScene = preload("res://scenes/minigames/tap.tscn")
 const WHACK_SCENE: PackedScene = preload("res://scenes/minigames/whack.tscn")
 const MEMORY_SCENE: PackedScene = preload("res://scenes/minigames/memory.tscn")
+const SPIN_SCENE: PackedScene = preload("res://scenes/minigames/spin.tscn")
+const ODD_SCENE: PackedScene = preload("res://scenes/minigames/odd.tscn")
+const BALLOON_SCENE: PackedScene = preload("res://scenes/minigames/balloon.tscn")
 const GAME_OVER_SCENE: PackedScene = preload("res://scenes/game_over.tscn")
 const REVIVE_PROMPT_SCENE: PackedScene = preload("res://scenes/revive_prompt.tscn")
 const MAIN_MENU_PATH := "res://scenes/main_menu.tscn"
@@ -49,6 +61,8 @@ signal pause_requested
 var _is_paused: bool = false
 var _pause_overlay: Control = null
 var _hearts: Array[Label]
+var _score_tween: Tween = null
+var _display_lives: int = 3
 var _spawn_order: Array[PackedScene] = []
 # Untyped: minigames may be Panel (Balance) or Node2D (Placeholder). Both expose
 # `position` (CanvasItem), `setup(rect)`, `pause_game()`, `resume_game()`, and
@@ -69,6 +83,9 @@ func _ready() -> void:
 		TAP_SCENE,
 		WHACK_SCENE,
 		MEMORY_SCENE,
+		SPIN_SCENE,
+		ODD_SCENE,
+		BALLOON_SCENE,
 	]
 	_hearts = [heart1, heart2, heart3]
 
@@ -184,16 +201,16 @@ func _on_pause_overlay_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-# Replace the legacy coral-circle-with-monkey-emoji avatar with our PixelAvatar.
+# The header avatar is the player's own BallAvatar — same one they customize
+# in the Me tab and play as in Dodge/Balance.
 func _swap_avatar() -> void:
 	for c in avatar_panel.get_children():
 		c.queue_free()
-	# Drop the coral background — pixel art reads better on the white card.
 	var transparent := StyleBoxFlat.new()
 	transparent.bg_color = Color(0, 0, 0, 0)
 	avatar_panel.add_theme_stylebox_override("panel", transparent)
 
-	var av: Control = PixelAvatarScene.new()
+	var av := BallAvatar.new()
 	av.set_anchors_preset(Control.PRESET_FULL_RECT)
 	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	avatar_panel.add_child(av)
@@ -253,16 +270,25 @@ func debug_skip_to_next_minigame() -> void:
 # --- Rect computation (§9.4 slot layout table) -------------------------------
 
 func _compute_rects(count: int) -> Array[Rect2]:
-	# PRD §9.4 — play area is below the 180px header. Total play area 1080×1740.
+	# PRD §9.4 slot layout, inset with margins/gutters so each minigame reads as
+	# a floating card on the sunset backdrop instead of an edge-to-edge quadrant.
+	var x0 := SLOT_MARGIN
+	var y0 := PLAY_TOP
+	var full_w := Palette.SCREEN_SIZE.x - SLOT_MARGIN * 2.0
+	var full_h := Palette.SCREEN_SIZE.y - PLAY_TOP - SLOT_MARGIN
+	var half_w := (full_w - SLOT_GAP) / 2.0
+	var half_h := (full_h - SLOT_GAP) / 2.0
+	var x1 := x0 + half_w + SLOT_GAP
+	var y1 := y0 + half_h + SLOT_GAP
 	match count:
 		1:
-			return [Rect2(0, 180, 1080, 1740)]
+			return [Rect2(x0, y0, full_w, full_h)]
 		2:
-			return [Rect2(0, 180, 1080, 870), Rect2(0, 1050, 1080, 870)]
+			return [Rect2(x0, y0, full_w, half_h), Rect2(x0, y1, full_w, half_h)]
 		3:
-			return [Rect2(0, 180, 540, 870), Rect2(540, 180, 540, 870), Rect2(0, 1050, 1080, 870)]
+			return [Rect2(x0, y0, half_w, half_h), Rect2(x1, y0, half_w, half_h), Rect2(x0, y1, full_w, half_h)]
 		4:
-			return [Rect2(0, 180, 540, 870), Rect2(540, 180, 540, 870), Rect2(0, 1050, 540, 870), Rect2(540, 1050, 540, 870)]
+			return [Rect2(x0, y0, half_w, half_h), Rect2(x1, y0, half_w, half_h), Rect2(x0, y1, half_w, half_h), Rect2(x1, y1, half_w, half_h)]
 		_:
 			return []
 
@@ -323,8 +349,10 @@ func _spawn_all_at_once() -> void:
 			mg.failed.connect(GameState.lose_life)
 		if mg.has_signal("scored"):
 			mg.scored.connect(GameState.add_score)
+			mg.scored.connect(_on_minigame_scored.bind(mg))
 		_active_minigames.append(mg)
 		_active_rects.append(rects[i])
+		_animate_spawn(mg, rects[i], float(i) * 0.08)
 	_spawn_index = count
 
 	# Chaos mode skips the tutorial flow, so we have to kick the minigames out
@@ -361,8 +389,10 @@ func _spawn_minigame(scene: PackedScene) -> void:
 		mg.failed.connect(GameState.lose_life)
 	if mg.has_signal("scored"):
 		mg.scored.connect(GameState.add_score)
+		mg.scored.connect(_on_minigame_scored.bind(mg))
 	_active_minigames.append(mg)
 	_active_rects.append(target_rect)
+	_animate_spawn(mg, target_rect, 0.0)
 
 	GameState.decrease_difficulty(2)
 
@@ -395,15 +425,78 @@ func _resize_all(new_rects: Array[Rect2]) -> void:
 	for i in _active_minigames.size():
 		_active_minigames[i].setup(new_rects[i])
 		_active_rects[i] = new_rects[i]
+		# Keep the scale pivot centered so shake/spawn tweens stay symmetric.
+		if _active_minigames[i] is Control:
+			_active_minigames[i].pivot_offset = new_rects[i].size / 2.0
 
 
-# --- Coral flash on minigame failure ----------------------------------------
+# --- Spawn / score / failure juice -------------------------------------------
+
+# Pop-in: the new minigame card scales up with a back-ease overshoot while
+# fading in. Works for both Panel and Node2D minigames (both expose scale +
+# modulate); Controls get a centered pivot so the pop grows from the middle.
+func _animate_spawn(mg, rect: Rect2, delay: float) -> void:
+	if mg is Control:
+		mg.pivot_offset = rect.size / 2.0
+	mg.scale = Vector2(0.7, 0.7)
+	mg.modulate.a = 0.0
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(mg, "scale", Vector2.ONE, 0.5) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(delay)
+	tween.tween_property(mg, "modulate:a", 1.0, 0.25).set_delay(delay)
+
+
+# Floating "+N" popup inside the scoring minigame's card, tinted with that
+# slot's ink color. Balance's +1 drip is filtered out (POPUP_MIN_POINTS) so the
+# screen doesn't fill with noise.
+func _on_minigame_scored(points: int, mg) -> void:
+	if points < POPUP_MIN_POINTS:
+		return
+	var idx := _active_minigames.find(mg)
+	if idx < 0 or idx >= _active_rects.size():
+		return
+	var rect := _active_rects[idx]
+	var lbl := Label.new()
+	lbl.text = "+%d" % points
+	lbl.add_theme_font_size_override("font_size", 60)
+	lbl.add_theme_color_override("font_color", Palette.get_quadrant_ink(idx))
+	lbl.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.9))
+	lbl.add_theme_constant_override("outline_size", 12)
+	lbl.z_index = 50
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var jitter := Vector2(randf_range(-0.12, 0.12) * rect.size.x, randf_range(-0.08, 0.08) * rect.size.y)
+	lbl.position = rect.position + rect.size * 0.5 + jitter - Vector2(40, 30)
+	lbl.scale = Vector2(0.6, 0.6)
+	minigame_container.add_child(lbl)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(lbl, "position:y", lbl.position.y - 110.0, 0.7) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lbl, "scale", Vector2.ONE, 0.22) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lbl, "modulate:a", 0.0, 0.35).set_delay(0.35)
+	tween.finished.connect(lbl.queue_free)
+
+
+# --- Coral flash + shake on minigame failure ---------------------------------
 
 func _flash_minigame_failure(mg) -> void:
 	var idx := _active_minigames.find(mg)
 	if idx < 0 or idx >= _active_rects.size():
 		return
 	_flash_coral_at(_active_rects[idx])
+	_shake_minigame(mg, _active_rects[idx])
+
+
+# Quick decaying positional shake on the failing card. Ends by snapping back to
+# the card's rect position so a mid-shake resize can't leave it misplaced.
+func _shake_minigame(mg, rect: Rect2) -> void:
+	var tween := create_tween()
+	var strength := 14.0
+	for i in 5:
+		var falloff := 1.0 - float(i) / 5.0
+		var off := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength * falloff
+		tween.tween_property(mg, "position", rect.position + off, 0.04)
+	tween.tween_property(mg, "position", rect.position, 0.05)
 
 
 func _flash_coral_at(rect: Rect2) -> void:
@@ -431,11 +524,46 @@ func _on_difficulty_timer_timeout() -> void:
 
 func _on_score_changed(new_score: int) -> void:
 	score_label.text = str(new_score)
+	if new_score <= 0:
+		return
+	# Bounce the number on every gain. Kill the previous tween so rapid scoring
+	# (four games at once) doesn't stack fighting tweens.
+	if _score_tween and _score_tween.is_running():
+		_score_tween.kill()
+	score_label.pivot_offset = score_label.size / 2.0
+	score_label.scale = Vector2(1.25, 1.25)
+	_score_tween = create_tween()
+	_score_tween.tween_property(score_label, "scale", Vector2.ONE, 0.2) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _on_lives_changed(new_lives: int) -> void:
 	for i in _hearts.size():
-		_hearts[i].modulate.a = 1.0 if i < new_lives else 0.2
+		var heart := _hearts[i]
+		var full := i < new_lives
+		var was_full := i < _display_lives
+		heart.pivot_offset = heart.size / 2.0
+		if was_full and not full:
+			# Heart lost — swell, wobble, then deflate to the dimmed state.
+			var tw := create_tween()
+			tw.tween_property(heart, "scale", Vector2(1.5, 1.5), 0.1) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(heart, "rotation", 0.35, 0.1)
+			tw.tween_property(heart, "scale", Vector2(0.8, 0.8), 0.25) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(heart, "rotation", 0.0, 0.25)
+			tw.parallel().tween_property(heart, "modulate:a", 0.2, 0.25)
+		elif full and not was_full:
+			# Heart regained (revive / new run) — bounce back in.
+			heart.modulate.a = 1.0
+			heart.scale = Vector2(0.3, 0.3)
+			var tw := create_tween()
+			tw.tween_property(heart, "scale", Vector2.ONE, 0.35) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			heart.modulate.a = 1.0 if full else 0.2
+			heart.scale = Vector2.ONE
+	_display_lives = new_lives
 
 
 func _on_game_over() -> void:
@@ -472,11 +600,15 @@ func _await_revive_choice(prompt) -> Array:
 
 
 func _show_game_over_screen() -> void:
+	# Capture before update_best_score so the game-over screen knows whether to
+	# celebrate a new record.
+	var is_new_best := GameState.score > GameState.best_score
 	GameState.update_best_score(GameState.score)
 	spawn_timer.stop()
 	difficulty_timer.stop()
 
 	var go := GAME_OVER_SCENE.instantiate()
+	go.is_new_best = is_new_best
 	ui_layer.add_child(go)
 	go.restart_requested.connect(start_run)
 	go.menu_requested.connect(_return_to_menu)

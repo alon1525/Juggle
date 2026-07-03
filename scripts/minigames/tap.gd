@@ -135,6 +135,39 @@ func _spawn_target() -> void:
 	target_container.visible = true
 	_target_active = true
 
+	# Pop in with overshoot + an expanding ring so the eye is pulled to the new
+	# target even when three other games are fighting for attention.
+	target_container.scale = Vector2(0.2, 0.2)
+	var tween := create_tween()
+	tween.tween_property(target_container, "scale", Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_spawn_pulse_ring(_target_position)
+
+
+# Expanding, fading ring at the spawn point.
+func _spawn_pulse_ring(at_pos: Vector2) -> void:
+	var ring := Node2D.new()
+	ring.position = at_pos
+	add_child(ring)
+	var r: float = _target_size * 0.5
+	var pts := PackedVector2Array()
+	var inner: float = r * 0.88
+	for i in 33:
+		var a: float = TAU * float(i) / 32.0
+		pts.append(Vector2(cos(a) * r, sin(a) * r))
+	for i in 33:
+		var a: float = TAU * float(32 - i) / 32.0
+		pts.append(Vector2(cos(a) * inner, sin(a) * inner))
+	var poly := Polygon2D.new()
+	poly.polygon = pts
+	poly.color = Palette.INK_ORANGE
+	ring.add_child(poly)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2(1.8, 1.8), 0.45) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.45)
+	tween.finished.connect(ring.queue_free)
+
 
 func _build_target() -> void:
 	for child in target_container.get_children():
@@ -179,6 +212,12 @@ func _update_target_visual() -> void:
 	var t: float = _target_elapsed / _target_lifetime
 	var fill_scale: float = clamp(1.0 - t, 0.0, 1.0)
 	_inner_fill.scale = Vector2(fill_scale, fill_scale)
+	# Urgency: the fill warms from orange to coral as the timer drains, with a
+	# nervous pulse in the final third.
+	_inner_fill.color = Palette.INK_ORANGE.lerp(Palette.CORAL, clamp((t - 0.5) * 2.0, 0.0, 1.0))
+	if t > 0.66:
+		var pulse: float = 1.0 + sin(_target_elapsed * 18.0) * 0.06
+		_inner_fill.scale *= pulse
 
 
 func _despawn_target() -> void:

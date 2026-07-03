@@ -110,7 +110,7 @@ func _build_pads() -> void:
 
 	for i in NUM_PADS:
 		var col: int = i % 2
-		var row: int = i / 2
+		var row: int = 0 if i < 2 else 1
 		var pos := Vector2(
 			inset + col * (pad_w + gap),
 			inset + row * (pad_h + gap)
@@ -121,6 +121,7 @@ func _build_pads() -> void:
 		var pad := Panel.new()
 		pad.position = pos
 		pad.size = Vector2(pad_w, pad_h)
+		pad.pivot_offset = pad.size / 2.0
 		pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = _dim_color(_pad_colors[i])
@@ -214,6 +215,12 @@ func _set_pad_lit(idx: int, lit: bool) -> void:
 		return
 	var tween := overlay.create_tween()
 	tween.tween_property(overlay, "modulate:a", 1.0 if lit else 0.0, 0.08)
+	# The whole pad breathes with the flash — reads far better than color alone.
+	var pad: Panel = _pad_panels[idx]
+	if is_instance_valid(pad):
+		var pt := pad.create_tween()
+		pt.tween_property(pad, "scale", Vector2(1.06, 1.06) if lit else Vector2.ONE, 0.1) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 # --- Input -----------------------------------------------------------------
@@ -222,16 +229,12 @@ func _gui_input(event: InputEvent) -> void:
 	if _paused or _phase != Phase.AWAIT_INPUT:
 		return
 
-	var click_pos: Vector2 = Vector2.ZERO
-	var clicked: bool = false
-	if event is InputEventScreenTouch and event.pressed:
-		clicked = true
-		click_pos = event.position
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		clicked = true
-		click_pos = event.position
-	if not clicked:
+	# ScreenTouch ONLY — with touch emulation every tap arrives as both a touch
+	# and a mouse event; the duplicate could re-tap the same pad and fail an
+	# otherwise-correct sequence.
+	if not (event is InputEventScreenTouch and event.pressed):
 		return
+	var click_pos: Vector2 = event.position
 
 	var hit_idx: int = -1
 	for i in _pad_rects.size():
@@ -249,6 +252,7 @@ func _gui_input(event: InputEvent) -> void:
 		_input_idx += 1
 		if _input_idx >= _sequence.size():
 			# Sequence complete — pause briefly, then grow.
+			_celebrate_sequence()
 			_phase = Phase.RESOLVING
 			_phase_timer = 0.55
 	else:
@@ -269,3 +273,22 @@ func _flash_pad_press(idx: int) -> void:
 	var tween := overlay.create_tween()
 	tween.tween_property(overlay, "modulate:a", 1.0, 0.04)
 	tween.tween_property(overlay, "modulate:a", 0.0, PAD_PRESS_FLASH)
+	# Physical press-down, then spring back.
+	var pad: Panel = _pad_panels[idx]
+	if is_instance_valid(pad):
+		pad.scale = Vector2(0.92, 0.92)
+		var pt := pad.create_tween()
+		pt.tween_property(pad, "scale", Vector2.ONE, 0.2) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# Quick wave across all four pads when the player nails the whole sequence.
+func _celebrate_sequence() -> void:
+	for i in _pad_overlays.size():
+		var overlay: Panel = _pad_overlays[i]
+		if not is_instance_valid(overlay):
+			continue
+		var tween := overlay.create_tween()
+		tween.tween_interval(0.06 * i)
+		tween.tween_property(overlay, "modulate:a", 0.85, 0.08)
+		tween.tween_property(overlay, "modulate:a", 0.0, 0.2)

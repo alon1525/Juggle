@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dxballoon5tt"]
+
+[ext_resource type="Script" path="res://scripts/minigames/balloon.gd" id="1_balloon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_balloon_bg"]
+bg_color = Color(0.917647, 0.831373, 0.862745, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[node name="Balloon" type="Panel"]
+clip_contents = true
+offset_right = 1080.0
+offset_bottom = 1740.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_balloon_bg")
+script = ExtResource("1_balloon")

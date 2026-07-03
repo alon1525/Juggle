@@ -17,7 +17,7 @@ const REF_H := 1740.0
 
 # --- Tunables (reference values at full size) ------------------------------
 const NUM_LANES := 5
-const CHARACTER_SIZE_REF := 48.0
+const CHARACTER_SIZE_REF := 58.0    # big enough to read the avatar's face
 const CHARACTER_X_RATIO := 0.13
 const CHARACTER_LERP_SPEED := 16.0
 const LANE_PADDING_RATIO := 0.13
@@ -63,10 +63,19 @@ var _paused: bool = true
 @onready var plane_container: Node2D = $SpikeContainer
 @onready var character: Panel = $Character
 
+var _time: float = 0.0
+
 
 func _ready() -> void:
 	set_process(false)
 	set_process_input(false)
+	# The character IS the player's avatar — hide the panel's blue box and let
+	# the BallAvatar fill it. Rotation/banking still applies to the panel.
+	character.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var av := BallAvatar.new()
+	av.set_anchors_preset(Control.PRESET_FULL_RECT)
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	character.add_child(av)
 
 
 # --- §9.3 contract ---------------------------------------------------------
@@ -75,6 +84,7 @@ func setup(rect: Rect2) -> void:
 	size = rect.size
 	_recompute_scale(rect.size)
 	character.size = Vector2(_character_size, _character_size)
+	character.pivot_offset = character.size / 2.0
 	_target_y = _lane_y(_character_lane)
 	_character_y = _target_y
 	_apply_character_position()
@@ -126,9 +136,12 @@ func _process(delta: float) -> void:
 
 	var speed_mul: float = GameState.get_speed_multiplier() * intensity_factor
 
+	_time += delta
 	var t: float = min(1.0, delta * CHARACTER_LERP_SPEED)
 	_character_y = lerp(_character_y, _target_y, t)
 	_apply_character_position()
+	# Bank into lane changes; level out when settled.
+	character.rotation = clamp((_target_y - _character_y) * 0.006, -0.4, 0.4)
 
 	if _invuln_time > 0.0:
 		_invuln_time -= delta
@@ -403,9 +416,11 @@ func _lane_y(lane: int) -> float:
 
 func _apply_character_position() -> void:
 	var char_x: float = size.x * CHARACTER_X_RATIO
+	# Idle hover bob keeps the character feeling alive between lane changes.
+	var bob: float = sin(_time * 4.5) * 3.0 * _scale
 	character.position = Vector2(
 		char_x - _character_size / 2.0,
-		_character_y - _character_size / 2.0
+		_character_y - _character_size / 2.0 + bob
 	)
 
 

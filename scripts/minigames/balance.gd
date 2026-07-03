@@ -26,7 +26,7 @@ const FLIP_INTERVAL := 4.5          # sec — less frequent direction changes
 const FLIP_CHANCE := 0.35
 const BAR_WIDTH_RATIO := 0.7
 const BAR_HEIGHT_REF := 14.0        # at full size
-const BALL_SIZE_REF := 40.0         # at full size
+const BALL_SIZE_REF := 58.0         # at full size — big enough to read the avatar's face
 
 # Ball-on-bar physics. Offset/velocity are normalized: ±1 = bar half-length.
 # This keeps difficulty constant across screen sizes — the same tilt rolls the
@@ -83,6 +83,16 @@ func _ready() -> void:
 	_drift_direction = 1 if randf() < 0.5 else -1
 	pressure_indicator.visible = false
 	border_flash.modulate.a = 0.0
+	# The rolling ball IS the player's avatar. Hide the plain cream ball
+	# stylebox + highlight and let the BallAvatar fill the panel; the tumble
+	# rotation during falls carries over since it rotates the panel.
+	ball.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	if ball.has_node("Highlight"):
+		ball.get_node("Highlight").visible = false
+	var av := BallAvatar.new()
+	av.set_anchors_preset(Control.PRESET_FULL_RECT)
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ball.add_child(av)
 
 
 # --- §9.3 contract ---------------------------------------------------------
@@ -102,6 +112,7 @@ func setup(rect: Rect2) -> void:
 	# Bar color comes from the StyleBoxFlat in balance.tscn (INK_PINK + top highlight border).
 
 	ball.size = Vector2(_ball_size, _ball_size)
+	ball.pivot_offset = ball.size / 2.0
 	_ball_offset = clamp(_ball_offset, -1.0, 1.0)
 	_apply_ball_visual()
 
@@ -193,9 +204,12 @@ func _update_ball_falling(delta: float) -> void:
 	_fall_pos.y += _fall_velocity * delta
 	# Drift horizontal motion a little so it looks like it tumbled off, not teleported.
 	_fall_pos.x += _ball_velocity * _bar_half_length * delta * 0.5
+	# Tumble in the direction it rolled off.
+	ball.rotation += signf(_ball_velocity) * 9.0 * delta
 	_fall_time += delta
 
 	if _fall_time >= FALL_DURATION:
+		_spawn_fall_poof(_fall_pos)
 		failed.emit()
 		_reset_after_fall()
 
@@ -218,6 +232,38 @@ func _reset_after_fall() -> void:
 	_fall_velocity = 0.0
 	_fall_time = 0.0
 	bar_pivot.rotation = 0.0
+	# Ball pops back onto the bar with a bounce instead of teleporting.
+	ball.rotation = 0.0
+	ball.scale = Vector2(0.2, 0.2)
+	var tween := create_tween()
+	tween.tween_property(ball, "scale", Vector2.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# Soft dust puff where the ball hit the bottom of its fall.
+func _spawn_fall_poof(at_pos: Vector2) -> void:
+	var poof := Node2D.new()
+	poof.position = at_pos
+	add_child(poof)
+	var tween := create_tween().set_parallel(true)
+	for i in 5:
+		var puff := Polygon2D.new()
+		var r: float = _ball_size * randf_range(0.25, 0.45)
+		var pts := PackedVector2Array()
+		for j in 10:
+			var a: float = TAU * float(j) / 10.0
+			pts.append(Vector2(cos(a) * r, sin(a) * r))
+		puff.polygon = pts
+		puff.color = Color(1, 1, 1, 0.7)
+		poof.add_child(puff)
+		var angle: float = TAU * float(i) / 5.0 + randf_range(-0.4, 0.4)
+		var dist: float = _ball_size * randf_range(0.8, 1.6)
+		tween.tween_property(puff, "position",
+				Vector2(cos(angle), sin(angle) * 0.5) * dist, 0.4) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(puff, "scale", Vector2(0.3, 0.3), 0.4)
+	tween.tween_property(poof, "modulate:a", 0.0, 0.4)
+	tween.finished.connect(poof.queue_free)
 
 
 # --- Input ----------------------------------------------------------------

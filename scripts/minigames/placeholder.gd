@@ -1,6 +1,10 @@
 extends Node2D
 
+# Debug-only slot filler. `failed`/`scored` are part of the §9.3 minigame
+# contract main.gd connects to; the placeholder never emits them itself.
+@warning_ignore("unused_signal")
 signal failed
+@warning_ignore("unused_signal")
 signal scored(points: int)
 
 @export var display_name: String = "PLACEHOLDER"

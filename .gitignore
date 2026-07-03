@@ -1,3 +1,22 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Export output and presets (contains release keystore password)
+/export_presets.cfg
+/build/
+
+# Screenshot harness output (local review only)
+_shots/
+shot_harness.gd
+shot_harness.tscn
+shot_harness.gd.uid
+
+# Claude Code / AI tooling artifacts (not part of the game)
+.claude/
+.agents/
+.mcp.json
+skills-lock.json
+
+# Legal docs live in their own public repo (alon1525/juggle-legal)
+/legal/

@@ -62,6 +62,7 @@ func setup(rect: Rect2) -> void:
 	size = rect.size
 	_recompute_scale(rect.size)
 	basket.size = Vector2(_basket_w, _basket_h)
+	basket.pivot_offset = basket.size / 2.0
 	_basket_target_x = size.x / 2.0
 	_basket_x = _basket_target_x
 	_apply_basket_position()
@@ -137,6 +138,7 @@ func _update_items(delta: float, speed_mul: float) -> void:
 		var it = _items[i]
 		it.y += fall_speed * delta
 		it.node.position.y = it.y
+		it.node.rotation += it.spin * delta
 
 		var item_rect := Rect2(
 			Vector2(it.x - _item_radius, it.y - _item_radius),
@@ -148,6 +150,8 @@ func _update_items(delta: float, speed_mul: float) -> void:
 			it.handled = true
 			if it.is_good:
 				scored.emit(POINTS_PER_CATCH)
+				_spawn_catch_burst(Vector2(it.x, basket_top))
+				_squash_basket()
 				it.node.queue_free()
 				_items.remove_at(i)
 				continue
@@ -180,13 +184,18 @@ func _spawn_item() -> void:
 	_apply_item_shape(node, is_good)
 	node.position = Vector2(x_pos, y_pos)
 	item_container.add_child(node)
-	_items.append({"node": node, "x": x_pos, "y": y_pos, "is_good": is_good, "handled": false})
+	# Good stars twirl as they fall; spikes only wobble slightly so they still
+	# read as pointing down.
+	var spin: float = randf_range(-2.6, 2.6) if is_good else randf_range(-0.5, 0.5)
+	_items.append({"node": node, "x": x_pos, "y": y_pos, "is_good": is_good, "handled": false, "spin": spin})
 
 
 func _apply_item_shape(node: Polygon2D, is_good: bool) -> void:
 	var r: float = _item_radius
 	if is_good:
-		var d: float = r * 0.7071
+		# 8-point star — pulls the diagonals inward so it reads as a collectible
+		# sparkle rather than a plain octagon.
+		var d: float = r * 0.45
 		node.polygon = PackedVector2Array([
 			Vector2(r, 0),
 			Vector2(d, d),
@@ -219,6 +228,42 @@ func _clear_items() -> void:
 		if is_instance_valid(it.node):
 			it.node.queue_free()
 	_items.clear()
+
+
+# --- Catch feedback ----------------------------------------------------------
+
+# Little white sparks fly up out of the basket at the catch point.
+func _spawn_catch_burst(at_pos: Vector2) -> void:
+	var burst := Node2D.new()
+	burst.position = at_pos
+	add_child(burst)
+	var tween := create_tween().set_parallel(true)
+	for i in 6:
+		var spark := Polygon2D.new()
+		var s: float = _item_radius * 0.3
+		spark.polygon = PackedVector2Array([
+			Vector2(0, -s), Vector2(s, 0), Vector2(0, s), Vector2(-s, 0),
+		])
+		spark.color = Color(1, 1, 1, 0.95)
+		burst.add_child(spark)
+		# Fan upward out of the basket.
+		var angle: float = -PI / 2.0 + randf_range(-0.9, 0.9)
+		var dist: float = randf_range(40.0, 90.0) * _scale
+		tween.tween_property(spark, "position",
+				Vector2(cos(angle), sin(angle)) * dist, 0.4) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(spark, "rotation", randf_range(-2.0, 2.0), 0.4)
+	tween.tween_property(burst, "modulate:a", 0.0, 0.4)
+	tween.finished.connect(burst.queue_free)
+
+
+# Squash-and-stretch: the basket flattens for a beat when it swallows a star.
+func _squash_basket() -> void:
+	var tween := create_tween()
+	tween.tween_property(basket, "scale", Vector2(1.25, 0.7), 0.07) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(basket, "scale", Vector2.ONE, 0.22) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # --- Layout helpers --------------------------------------------------------

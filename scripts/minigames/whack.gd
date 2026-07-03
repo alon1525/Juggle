@@ -153,7 +153,7 @@ func _process(delta: float) -> void:
 		match h.state:
 			"rising":
 				h.rise_t += delta
-				_apply_mole_visual(i, clamp(h.rise_t / RISE_TIME, 0.0, 1.0))
+				_apply_mole_visual(i, clamp(h.rise_t / RISE_TIME, 0.0, 1.0), true)
 				if h.rise_t >= RISE_TIME:
 					h.state = "up"
 					h.life = 0.0
@@ -274,15 +274,49 @@ func _create_mole_node() -> Node2D:
 
 
 # t ∈ [0,1]: how far out of the hole the mole is. 0 = down, 1 = full height.
-func _apply_mole_visual(idx: int, t: float) -> void:
+# overshoot=true (rising) applies a back-ease so the mole pops past full height
+# and settles — much bouncier than a linear rise.
+func _apply_mole_visual(idx: int, t: float, overshoot: bool = false) -> void:
 	var h = _holes[idx]
 	if h.node == null or not is_instance_valid(h.node):
 		return
+	var te: float = t
+	if overshoot:
+		var u: float = t - 1.0
+		te = 1.0 + 2.70158 * u * u * u + 1.70158 * u * u
 	# Scale Y from 0.0 → 1.0 (clipping by drawing partial body via scale).
 	# X scale tweens too so it doesn't look like it's stretched out vertically.
-	var y_scale: float = max(0.001, t)
+	var y_scale: float = max(0.001, te)
 	var x_scale: float = lerp(0.7, 1.0, t)
 	h.node.scale = Vector2(x_scale, y_scale)
+
+
+# Star burst at the whack point — the "bonk" readout.
+func _spawn_bonk(at_pos: Vector2) -> void:
+	var burst := Node2D.new()
+	burst.position = at_pos - Vector2(0, _mole_radius * 0.5)
+	add_child(burst)
+	var tween := create_tween().set_parallel(true)
+	for i in 6:
+		var star := Polygon2D.new()
+		var r: float = _mole_radius * 0.28
+		var pts := PackedVector2Array()
+		for j in 10:
+			var a: float = TAU * float(j) / 10.0 - PI * 0.5
+			var rad: float = r if j % 2 == 0 else r * 0.45
+			pts.append(Vector2(cos(a) * rad, sin(a) * rad))
+		star.polygon = pts
+		star.color = Color(1, 0.85, 0.4, 1)
+		burst.add_child(star)
+		var angle: float = TAU * float(i) / 6.0 + randf_range(-0.3, 0.3)
+		var dist: float = _mole_radius * randf_range(1.2, 2.0)
+		tween.tween_property(star, "position",
+				Vector2(cos(angle), sin(angle)) * dist, 0.38) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(star, "rotation", randf_range(-2.5, 2.5), 0.38)
+		tween.tween_property(star, "scale", Vector2(0.2, 0.2), 0.38)
+	tween.tween_property(burst, "modulate:a", 0.0, 0.38)
+	tween.finished.connect(burst.queue_free)
 
 
 # --- Input -----------------------------------------------------------------
@@ -320,4 +354,5 @@ func _gui_input(event: InputEvent) -> void:
 
 	scored.emit(POINTS_PER_HIT)
 	AudioManager.play_sfx("tap")
+	_spawn_bonk(_hole_positions[hit_idx])
 	_begin_fall(hit_idx)

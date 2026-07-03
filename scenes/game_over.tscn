@@ -1,82 +1,108 @@
 [gd_scene format=3 uid="uid://bx8mq4rvhe50a"]
 
-[ext_resource type="Script" uid="uid://cnof5h7rmxkb" path="res://scripts/game_over.gd" id="1_gvscr"]
+[ext_resource type="Script" uid="uid://c0cccc03847s8" path="res://scripts/game_over.gd" id="1_gvscr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-shadow_color = Color(0, 0, 0, 0.08)
-shadow_size = 12
-shadow_offset = Vector2(0, 6)
+bg_color = Color(1, 0.98, 0.949, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.941, 0.863, 0.769, 1)
+shadow_color = Color(0.839, 0.51, 0.275, 0.22)
+shadow_size = 24
+shadow_offset = Vector2(0, 10)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_n"]
-bg_color = Color(1, 0.3529412, 0.43137255, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(1, 0.435, 0.235, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+border_width_bottom = 10
+border_color = Color(0.847, 0.325, 0.122, 1)
 content_margin_left = 40.0
 content_margin_top = 20.0
 content_margin_right = 40.0
 content_margin_bottom = 20.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_h"]
-bg_color = Color(0.9, 0.3, 0.38, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(1, 0.49, 0.31, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+border_width_bottom = 8
+border_color = Color(0.847, 0.325, 0.122, 1)
 content_margin_left = 40.0
 content_margin_top = 20.0
 content_margin_right = 40.0
 content_margin_bottom = 20.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_p"]
-bg_color = Color(0.8, 0.26, 0.33, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(0.92, 0.38, 0.20, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+border_width_bottom = 4
+border_color = Color(0.78, 0.30, 0.10, 1)
 content_margin_left = 40.0
-content_margin_top = 20.0
+content_margin_top = 24.0
 content_margin_right = 40.0
-content_margin_bottom = 20.0
+content_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_n"]
-bg_color = Color(0.88, 0.88, 0.88, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(1, 0.98, 0.949, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.941, 0.863, 0.769, 1)
 content_margin_left = 40.0
 content_margin_top = 16.0
 content_margin_right = 40.0
 content_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_h"]
-bg_color = Color(0.8, 0.8, 0.8, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(1, 0.961, 0.91, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.941, 0.863, 0.769, 1)
 content_margin_left = 40.0
 content_margin_top = 16.0
 content_margin_right = 40.0
 content_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_p"]
-bg_color = Color(0.72, 0.72, 0.72, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+bg_color = Color(0.957, 0.898, 0.824, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.85, 0.78, 0.69, 1)
 content_margin_left = 40.0
-content_margin_top = 16.0
+content_margin_top = 18.0
 content_margin_right = 40.0
-content_margin_bottom = 16.0
+content_margin_bottom = 14.0
 
 [node name="GameOver" type="CanvasLayer"]
 layer = 2
@@ -91,7 +117,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Backdrop" type="ColorRect" parent="Content"]
-modulate = Color(1, 1, 1, 0.95)
+modulate = Color(1, 1, 1, 0.98)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -99,7 +125,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.9607843, 0.9411765, 0.9098039, 1)
+color = Color(1, 0.827, 0.651, 1)
 
 [node name="Panel" type="Panel" parent="Content"]
 layout_mode = 1
@@ -132,42 +158,42 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Content/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_colors/font_color = Color(0.29, 0.208, 0.153, 1)
 theme_override_font_sizes/font_size = 120
 text = "GAME OVER"
 horizontal_alignment = 1
 
 [node name="ScoreCaption" type="Label" parent="Content/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.54, 0.54, 0.54, 1)
+theme_override_colors/font_color = Color(0.722, 0.604, 0.502, 1)
 theme_override_font_sizes/font_size = 40
 text = "FINAL SCORE"
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="Content/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.16470589, 0.16470589, 0.16470589, 1)
+theme_override_colors/font_color = Color(0.29, 0.208, 0.153, 1)
 theme_override_font_sizes/font_size = 140
 text = "0"
 horizontal_alignment = 1
 
 [node name="RestartButton" type="Button" parent="Content/Panel/VBox"]
 focus_mode = 0
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 60
 theme_override_styles/normal = SubResource("StyleBoxFlat_restart_n")
 theme_override_styles/hover = SubResource("StyleBoxFlat_restart_h")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_p")
-text = "TAP TO RESTART"
+text = "▶  TAP TO RESTART"
 
 [node name="MenuButton" type="Button" parent="Content/Panel/VBox"]
 focus_mode = 0
-custom_minimum_size = Vector2(0, 90)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.32, 0.32, 0.32, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.29, 0.208, 0.153, 1)
+theme_override_font_sizes/font_size = 44
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_n")
 theme_override_styles/hover = SubResource("StyleBoxFlat_menu_h")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_p")

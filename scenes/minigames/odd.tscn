@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dxodd1xs4ss"]
+
+[ext_resource type="Script" path="res://scripts/minigames/odd.gd" id="1_odd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_odd_bg"]
+bg_color = Color(0.831373, 0.870588, 0.909804, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.1)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[node name="Odd" type="Panel"]
+clip_contents = true
+offset_right = 1080.0
+offset_bottom = 1740.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_odd_bg")
+script = ExtResource("1_odd")
